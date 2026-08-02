@@ -6,7 +6,7 @@ A real-time hand detection application built with **Python**, **OpenCV**, and th
 
 ## 📷 Demo
 
-> Add a screenshot or GIF here after finishing the project.
+> ![Screenshot](assets/example.jpeg)
 
 Example:
 
