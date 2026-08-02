@@ -158,7 +158,7 @@ Then place it in the project root:
 handetector/
 │
 ├── hand_landmarker.task
-├── hand_tracking.py
+├── main.py
 ```
 
 ---
@@ -190,7 +190,7 @@ Select:
 ## 9. Run the Project
 
 ```bash
-python hand_tracking.py
+python main.py
 ```
 
 If everything is installed correctly, the webcam will open automatically.
