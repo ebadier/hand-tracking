@@ -1,0 +1,59 @@
+# ----------------------------------------
+# Python cache & temporary files
+# ----------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+.env/
+.venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs
+*.log
+
+# ----------------------------------------
+# PyInstaller temp directories & files
+# ----------------------------------------
+build/
+
+# ----------------------------------------
+# MediaPipe & OpenCV temporary files
+# ----------------------------------------
+*.pbtxt
+*.binarypb
+.cache/
+mediapipe/modules/*/temp/
+
+# ----------------------------------------
+# OS-generated files
+# ----------------------------------------
+Thumbs.db
+Desktop.ini
+
+# ----------------------------------------
+# VSCode
+# ----------------------------------------
+.vscode/
+
+# ----------------------------------------
+# IDE / Editor residuals
+# ----------------------------------------
+*.sublime-project
+*.sublime-workspace
+
+# ----------------------------------------
+# Miscellaneous
+# ----------------------------------------
+.DS_Store
+*.tmp
+*.bak
+
+# CSV recordings
+head_pose_*.csv
