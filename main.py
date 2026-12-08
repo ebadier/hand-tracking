@@ -4,7 +4,7 @@ import time
 import numpy as np
 import mediapipe as mp
 
-# Mengurangi log TensorFlow Lite
+# Reduce TensorFlow Lite logs
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
 
 BaseOptions = mp.tasks.BaseOptions
@@ -28,7 +28,7 @@ class HandDetector:
         self.results = None
         self.last_timestamp = 0
 
-        # Cache koneksi landmark sekali saja, tidak perlu diambil ulang tiap frame
+        # Cache landmark connections once, no need to fetch them again every frame
         self.connections = mp.tasks.vision.HandLandmarksConnections.HAND_CONNECTIONS
 
     def detect(self, frame):
@@ -131,9 +131,10 @@ def check_fingers_up(hand_landmarks):
 
 def fit_to_window(frame, win_w, win_h):
     """
-    Skalakan frame supaya pas di dalam ukuran window (win_w x win_h)
-    tanpa mengubah rasio aspeknya (tidak gepeng). Sisa ruang diisi
-    warna hitam (letterbox), bukan ikut menarik/menekan gambar.
+    Scale the frame to fit inside the window size (win_w x win_h)
+    without changing its aspect ratio (no stretching). The remaining
+    space is filled with black (letterbox) instead of stretching/squeezing
+    the image.
     """
 
     h, w = frame.shape[:2]
@@ -160,8 +161,8 @@ def main():
 
     cap = cv2.VideoCapture(0)
 
-    # Memaksa kamera menggunakan resolusi tinggi (HD/Full HD)
-    # Ini seringkali memperluas sudut pandang (FOV) kamera sehingga tidak terasa "nge-zoom"
+    # Force the camera to use a high resolution (HD/Full HD)
+    # This often widens the camera's field of view (FOV) so it doesn't feel "zoomed in"
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
 
@@ -171,13 +172,13 @@ def main():
 
     # State Variables
     colors = [
-        (255, 255, 255), # Putih
-        (0, 0, 255),     # Merah (BGR format)
-        (0, 255, 0),     # Hijau
-        (255, 0, 0),     # Biru
-        (0, 255, 255),   # Kuning
+        (255, 255, 255), # White
+        (0, 0, 255),     # Red (BGR format)
+        (0, 255, 0),     # Green
+        (255, 0, 0),     # Blue
+        (0, 255, 255),   # Yellow
         (203, 192, 255), # Pink
-        (255, 0, 255)    # Ungu
+        (255, 0, 255)    # Purple
     ]
     draw_color = colors[0]
     brush_thickness = 10
@@ -211,13 +212,13 @@ def main():
             x1, y1 = int(hand[8].x * w), int(hand[8].y * h)
             x2, y2 = int(hand[12].x * w), int(hand[12].y * h)
             
-            # Cek Reset Button (Telunjuk ada di area kotak kiri atas)
+            # Check Reset Button (index finger is inside the top-left box)
             if fingers[0] == 1 and 20 <= x1 <= 120 and 20 <= y1 <= 70:
                 canvas_img = np.zeros_like(frame)
                 cv2.putText(frame, "CANVAS RESET", (140, 50), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
                 xp, yp = 0, 0
                 
-            # Eraser Mode (Telunjuk, Tengah, Kelingking)
+            # Eraser Mode (Index, Middle, Pinky)
             elif fingers == [1, 1, 0, 1]:
                 cv2.circle(frame, (x1, y1), eraser_thickness//2, (255, 255, 255), 2)
                 if xp == 0 and yp == 0:
@@ -225,14 +226,14 @@ def main():
                 cv2.line(canvas_img, (xp, yp), (x1, y1), (0, 0, 0), eraser_thickness)
                 xp, yp = x1, y1
 
-            # Color Select Mode (Telunjuk & Tengah)
+            # Color Select Mode (Index & Middle)
             elif fingers == [1, 1, 0, 0]:
                 xp, yp = 0, 0
-                # Gambar pointer seleksi
+                # Draw selection pointer
                 cv2.circle(frame, (x1, y1), 10, draw_color, cv2.FILLED)
                 cv2.circle(frame, (x2, y2), 10, draw_color, cv2.FILLED)
-                
-                # Cek jika telunjuk ada di area UI atas (y < 100)
+
+                # Check if index finger is in the top UI area (y < 100)
                 if y1 < 100:
                     box_w = 40 + len(colors) * 55
                     box_x = w - box_w - 20
@@ -241,8 +242,8 @@ def main():
                         cy = 50
                         if (x1 - cx)**2 + (y1 - cy)**2 <= 20**2:
                             draw_color = color
-                            
-            # Draw Mode (Hanya Telunjuk)
+
+            # Draw Mode (Only Index Finger Up)
             elif fingers == [1, 0, 0, 0]:
                 cv2.circle(frame, (x1, y1), 10, draw_color, cv2.FILLED)
                 if xp == 0 and yp == 0:
@@ -255,16 +256,16 @@ def main():
         else:
             xp, yp = 0, 0
 
-        # Masking untuk menggabungkan frame kamera dengan canvas gambar
+        # Masking to merge the camera frame with the drawing canvas
         gray_canvas = cv2.cvtColor(canvas_img, cv2.COLOR_BGR2GRAY)
         _, inv_mask = cv2.threshold(gray_canvas, 1, 255, cv2.THRESH_BINARY_INV)
         
-        # Timpa warna kanvas ke frame
+        # Overlay the canvas colors onto the frame
         frame = cv2.bitwise_and(frame, frame, mask=inv_mask)
         frame = cv2.bitwise_or(frame, canvas_img)
 
-        # Ambil ukuran window saat ini, lalu pas-kan gambar ke situ
-        # tanpa mengubah rasio aspek (biar tidak gepeng saat window di-resize)
+        # Get the current window size, then fit the image to it
+        # without changing the aspect ratio (so it doesn't get squished when the window is resized)
         try:
             rect = cv2.getWindowImageRect("Hand Tracking")
             win_w, win_h = rect[2], rect[3]
@@ -277,7 +278,8 @@ def main():
 
         key = cv2.waitKey(1) & 0xFF
 
-        if key == ord("q"):
+        #if key == ord("q"):
+        if key == 27:  # Esc
             break
 
     detector.close()
